@@ -25,6 +25,10 @@ export interface PositionInterviewFlow {
 	interviewFlow: InterviewFlow;
 }
 
+export interface InterviewFlowResponse {
+	interviewFlow: PositionInterviewFlow;
+}
+
 export interface CandidateInPosition {
 	fullName: string;
 	currentInterviewStep: string;
@@ -32,3 +36,32 @@ export interface CandidateInPosition {
 	id: number;
 	applicationId: number;
 }
+
+export interface UpdateCandidateStageResponse {
+	message: string;
+	data: {
+		id: number;
+		positionId: number;
+		candidateId: number;
+		applicationDate: string;
+		currentInterviewStep: number;
+		notes: string | null;
+		interviews: unknown[];
+	};
+}
+
+export type DragId = string | number;
+
+export const isDragIdNumber = (id: DragId): id is number => {
+	return typeof id === 'number';
+};
+
+export const toDragIdNumber = (id: DragId): number => {
+	if (isDragIdNumber(id)) return id;
+
+	const num = Number(id);
+	if (isNaN(num)) {
+		throw new Error(`Invalid drag ID: ${id}`);
+	}
+	return num;
+};

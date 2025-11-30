@@ -408,7 +408,7 @@ paths:
                     type: string
                   error:
                     type: string
-  /position/{id}/interviewflow:
+  /position/{id}/interviewFlow:
     get:
       summary: Get interview flow by position
       description: Retrieves the interview flow and steps for a specific position.

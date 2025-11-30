@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Row, Col } from 'react-bootstrap';
 import { InterviewStep, CandidateInPosition } from '../../types/position';
 import KanbanColumn from './KanbanColumn';
@@ -6,14 +6,33 @@ import KanbanColumn from './KanbanColumn';
 interface KanbanBoardProps {
 	interviewSteps: InterviewStep[];
 	candidates: CandidateInPosition[];
-	onStageUpdate: () => void;
 }
 
-const KanbanBoard: React.FC<KanbanBoardProps> = ({ interviewSteps, candidates, onStageUpdate }) => {
-	const sortedSteps = [...interviewSteps].sort((a, b) => a.orderIndex - b.orderIndex);
+const KanbanBoard: React.FC<KanbanBoardProps> = ({ interviewSteps, candidates }) => {
+	const sortedSteps = useMemo(
+		() => [...interviewSteps].sort((a, b) => a.orderIndex - b.orderIndex),
+		[interviewSteps]
+	);
+
+	const candidatesByStage = useMemo(() => {
+		const stageMap = new Map<string, CandidateInPosition[]>();
+
+		sortedSteps.forEach(step => {
+			stageMap.set(step.name, []);
+		});
+
+		candidates.forEach(candidate => {
+			const stageCandidates = stageMap.get(candidate.currentInterviewStep);
+			if (stageCandidates) {
+				stageCandidates.push(candidate);
+			}
+		});
+
+		return stageMap;
+	}, [candidates, sortedSteps]);
 
 	const getCandidatesForStage = (stageName: string): CandidateInPosition[] => {
-		return candidates.filter(candidate => candidate.currentInterviewStep === stageName);
+		return candidatesByStage.get(stageName) || [];
 	};
 
 	return (
